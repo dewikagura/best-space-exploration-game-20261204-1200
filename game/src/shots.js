@@ -159,6 +159,16 @@ export function applyShot(state, name) {
     state.camera.x = ship.x;
     state.camera.y = ship.y;
     state.camera.zoom = 1;
+    // Per-shot framing offsets (duel fix, R193): nudge the camera so
+    // every world disc and its label stays clear of the screen edges
+    // and the HUD panels. Staged shots never step the simulation, so
+    // the camera holds exactly where applyShot puts it.
+    const offsets = { cover: [60, -159], surface: [58, -55], fuel: [44, 30] };
+    const off = offsets[name];
+    if (off) {
+      state.camera.x += off[0];
+      state.camera.y += off[1];
+    }
   }
   if (name === 'map') {
     state.camera.x = GAME.starX;

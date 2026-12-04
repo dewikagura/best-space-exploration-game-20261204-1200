@@ -102,8 +102,9 @@ function drawKestrel(renderer, state) {
   ctx.font = 'bold 13px monospace';
   ctx.textAlign = 'center';
   // Only label the star when the label itself is on screen and clear of
-  // the HUD panels.
-  if (sx > 150 && sx < 880 && sy + r + 38 < H - 8) {
+  // the HUD panels. At chart zoom the star's label collides with the
+  // Cinder label at the middle of the map, so it stays hidden there.
+  if (cam.zoom >= 0.9 && sx > 150 && sx < 880 && sy + r + 38 < H - 8) {
     ctx.fillText('KESTREL — DYING RED GIANT', sx, sy + r + 22);
     ctx.fillStyle = '#ff9a5c';
     ctx.font = '11px monospace';
@@ -599,8 +600,9 @@ function drawHud(renderer, state) {
     ctx.fillText('Nothing logged yet.', logX + 10, 152);
     ctx.fillText('Fly to a pulsing marker, press E.', logX + 10, 169);
   }
-  // Sector pages.
-  sy = 118 + 300 - 96;
+  // Sector pages. Block shifted up so the two-line shortcut fits above
+  // the panel's foot (header 307, pages 323-383, shortcut 385 + 400).
+  sy = 118 + 300 - 111;
   ctx.fillStyle = '#7fd0ff';
   ctx.font = 'bold 11px monospace';
   ctx.fillText('SECTOR PAGES', logX + 10, sy);
@@ -615,7 +617,20 @@ function drawHud(renderer, state) {
     ctx.fillStyle = '#ffd25a';
     ctx.font = '11px monospace';
     const last = state.survey.shortcuts[state.survey.shortcuts.length - 1];
-    ctx.fillText(`CHARTED: ${last.slice(0, 32)}`, logX + 10, sy + 2);
+    // Wrap the shortcut over two lines: one line at 11px monospace is
+    // ~6.6px/char, the panel's inner width fits ~37 chars — the old
+    // single line ("CHARTED: " + 32 chars) ran past the panel's edge.
+    const text = `CHARTED: ${last}`;
+    const maxChars = 37;
+    let line1 = text;
+    let line2 = '';
+    if (text.length > maxChars) {
+      const cut = text.lastIndexOf(' ', maxChars);
+      line1 = text.slice(0, cut);
+      line2 = text.slice(cut + 1);
+    }
+    ctx.fillText(line1, logX + 10, sy + 2);
+    if (line2) ctx.fillText(line2, logX + 10, sy + 17);
   }
 
   // Bottom hints.

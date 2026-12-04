@@ -7,7 +7,7 @@
 // 40 discoveries to log before the light runs out.
 export const GAME = {
   title: 'KESTREL REACH',
-  tagline: 'Every burn spends the light you need to get home.',
+  tagline: 'Kestrel Reach — every burn spends the light you need to get home: 12 worlds, 40 discoveries, 3 days to the nova, 1 ship',
   counts: '12 worlds · 40 discoveries · 3 days · 1 ship',
   // World-space size in game units. The canvas shows a 1280x720 window of it.
   worldWidth: 2600,
